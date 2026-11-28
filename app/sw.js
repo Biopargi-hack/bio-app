@@ -1,4 +1,4 @@
-const CACHE = 'tap-to-prove-dbcbf6b68495';
+const CACHE = 'tap-to-prove-4426487a8404';
 const ASSETS = [
   './',
   './index.html',

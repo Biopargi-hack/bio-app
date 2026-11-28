@@ -1773,7 +1773,8 @@ function tidySpoken(base) {
   if (!spoken) return;
   spoken = spoken.charAt(0).toLocaleUpperCase('et') + spoken.slice(1);
   if (/[\p{L}\p{N}]$/u.test(spoken)) spoken += '.';
-  field.value = start ? `${prefix} ${spoken}` : spoken;
+  // Same layout as the server text: each spoken part starts on its own line.
+  field.value = start ? `${prefix}\n${spoken}` : spoken;
   speechBase = field.value;
   growTranscript(field);
 }

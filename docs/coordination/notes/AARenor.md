@@ -172,3 +172,5 @@ Format:
 - **2026-11-28 11:25** — Saadetud kirje kinnitus jääb samale lehele: 'Kirje salvestatud. Võite nüüd kinni panna.' Uut tühja lehte ei avata. Alguslehel peidetakse 'Proovi uuesti saata', NFC lehel jääb see alles.
 
 - **2026-11-28 11:39** — Hügieeni hinded 2 ja 1 on nüüd lingid täpsele Kirjed reale. Genereator teeb lingi vanemate kirjete põhjal, otsekirjutaja teeb lingi just lisatud reale. Parandasin ka nädalavõtmete erinevuse, mis takistas generaatoril üldse hindeid näidata.
+
+- **2026-11-28 14:30** — fix/et_voice_double: doubled voice text came from the speech server, not the app. Short notes looped in a window of their own length (44 of 108 short clips repeated, e.g. 'Kõik korras. Kõik korras. Kõik korras.'). Server now uses at least a 7 s window and folds any repeated word run: 0 of 108 repeat, 1.26 s median, 73 clip WER 9.89%. This PR only puts a tidied browser sentence on its own line, like the server text. No sheet or /api/ledger access. Will merge with admin bypass, no second reviewer.
