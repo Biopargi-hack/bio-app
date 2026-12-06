@@ -205,6 +205,7 @@ function init() {
 
   // app.js rewrites the copy on a language switch; keep the demo in step.
   new MutationObserver(relabel).observe(root, { attributes: true, attributeFilter: ['lang'] });
+  relabel();
 
   show('idle');
 }
