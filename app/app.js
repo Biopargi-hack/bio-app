@@ -73,7 +73,7 @@ const WORDS = {
     what_happened: 'What happened',
     photo: 'Photo evidence',
     take_photo: 'Take photo',
-    record_video: 'Filmi video',
+    record_video: 'Record video',
     instrument: 'Instrument reading',
     save: 'Append record',
     sheet: 'Live records',
@@ -141,6 +141,9 @@ const WORDS = {
     record_sent: 'Record saved. You can close this now.',
     sync_failed: 'Waiting to send, check connection',
     landing_table: 'View table',
+    network_online: 'Online',
+    network_offline: 'Offline, queueing locally',
+    meta_description: 'An NFC card and phone app for visual hygiene checks on the production line. Tap the card, choose a grade and the record saves immediately.',
 
     grade_short: 'grade',
     grade3_word: 'clean',
@@ -249,6 +252,9 @@ const WORDS = {
     record_sent: 'Kirje salvestatud. Võite nüüd kinni panna.',
     sync_failed: 'Ootab saatmist, kontrolli ühendust',
     landing_table: 'Vaata tabelit',
+    network_online: 'Võrgus',
+    network_offline: 'Võrguta, kirjed jäävad seadmesse',
+    meta_description: 'NFC-kaart ja telefonirakendus tootmisliini visuaalse hügieeni kontrolliks. Puuduta kaarti, vali hinne ja kirje salvestub kohe.',
     grade3_word: 'korras',
     grade2_word: 'must',
     grade1_word: 'tõsine',
@@ -418,7 +424,7 @@ const SESSION_TEXT = {
     end: 'Review and finish inspection',
     active: 'Active inspection',
     identity: 'Name is self-declared, not identity verified. The inspection is stored in this browser and device first; records sync when online.',
-    start_desc: 'Example roster: Pesu, Täitepea, Klapp, Äravool and Uks. Enter a name and explicitly start.',
+    start_desc: 'Example roster: Wash, Filler head, Valve, Drain and Door. Enter a name and explicitly start.',
     end_desc: 'Example roster, not a complete real line roster. Confirmation adds automatic unverified grade 3 defaults for missing checkpoints. This does not prove an inspection.',
     completed: 'Inspection completed.',
     no_session: 'No inspection for this line was found.',
@@ -455,6 +461,9 @@ function applyLanguage() {
     const word = WORDS[lang][el.dataset.i18nAlt];
     if (word) el.alt = word;
   }
+  document.querySelector('meta[name="description"]').content = t('meta_description');
+  if ($('asset').value.trim()) $('assetStampName').textContent = checkpointLabel($('asset').value.trim());
+  updateNetwork();
   $('langToggle').textContent = lang === 'en' ? 'ET' : 'EN';
   $('langToggle').setAttribute('aria-label', lang === 'en' ? 'Switch to Estonian' : 'Switch to English');
   setVoiceButton();
@@ -473,6 +482,30 @@ function note(id, text, isError = false) {
   const el = $(id);
   el.textContent = text;
   el.classList.toggle('error', isError);
+}
+
+function translateNotes(from, to) {
+  const dictionaries = [[WORDS[from], WORDS[to]], [SESSION_TEXT[from], SESSION_TEXT[to]]];
+  for (const id of ['quickNote', 'saveNote', 'audioNote', 'photoNote', 'sessionNote']) {
+    const el = $(id);
+    if (!el?.textContent) continue;
+    for (const [source, target] of dictionaries) {
+      let translated = false;
+      for (const [key, value] of Object.entries(source)) {
+        if (!target[key]) continue;
+        const parts = value.split(/\bN\b/);
+        const pattern = parts.map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('(\\d+)');
+        const match = el.textContent.match(new RegExp(`^${pattern}(?=$|[.: ])`));
+        if (!match) continue;
+        let replacement = target[key];
+        for (const number of match.slice(1)) replacement = replacement.replace(/\bN\b/, number);
+        el.textContent = replacement + el.textContent.slice(match[0].length);
+        translated = true;
+        break;
+      }
+      if (translated) break;
+    }
+  }
 }
 
 function t(key) {
@@ -1467,6 +1500,11 @@ function checkpointFor(asset) {
   return '';
 }
 
+function checkpointLabel(name) {
+  if (lang !== 'en') return name;
+  return CHECKPOINT_NAMES.find(([estonian]) => estonian === name)?.[1] || name;
+}
+
 // Session state and its durable outbox live in the existing media store.
 function sessionRead() {
   return openDb().then((db) => new Promise((resolve, reject) => {
@@ -1535,7 +1573,7 @@ async function refreshSession() {
       const matching = entries.filter((record) => record.checkpoint === checkpoint);
       const last = matching.at(-1);
       const grades = matching.filter((record) => !record.auto_default).map((record) => record.grade).join(', ');
-      item.textContent = `${checkpoint}: ${grades ? `${st('scanned')} ${st('grade')} ${grades}` : `${st('not_scanned')} ${st('missing')}`}`;
+      item.textContent = `${checkpointLabel(checkpoint)}: ${grades ? `${st('scanned')} ${st('grade')} ${grades}` : `${st('not_scanned')} ${st('missing')}`}`;
       if (!last || last.auto_default) item.className = 'unverified';
       list.append(item);
     }
@@ -1712,7 +1750,7 @@ function setAsset(name, tagId = '', origin = 'typed') {
   currentSource = origin;
   const checkpoint = checkpointFor(name) || name;
   $('asset').value = checkpoint;
-  $('assetStampName').textContent = checkpoint;
+  $('assetStampName').textContent = checkpointLabel(checkpoint);
 }
 
 
@@ -2354,7 +2392,7 @@ function toggleVoice() {
 
 function updateNetwork() {
   const el = $('net');
-  el.textContent = navigator.onLine ? 'Online' : 'Offline, queueing locally';
+  el.textContent = t(navigator.onLine ? 'network_online' : 'network_offline');
   el.classList.toggle('offline', !navigator.onLine);
 }
 
@@ -2400,6 +2438,7 @@ function bind() {
     finally { $('sessionFinish').disabled = false; }
   });
   $('langToggle').addEventListener('click', () => {
+    translateNotes(lang, lang === 'en' ? 'et' : 'en');
     lang = lang === 'en' ? 'et' : 'en';
     localStorage.setItem('toend-lang', lang);
     applyLanguage();
@@ -2421,7 +2460,7 @@ function bind() {
   $('asset').addEventListener('input', () => {
     currentTag = '';
     currentSource = 'typed';
-    $('assetStampName').textContent = $('asset').value.trim() || t('untagged');
+    $('assetStampName').textContent = checkpointLabel($('asset').value.trim()) || t('untagged');
   });
   document.querySelectorAll('.grade-btn').forEach((btn) => {
     btn.addEventListener('click', () => setGrade(Number(btn.dataset.grade)));
