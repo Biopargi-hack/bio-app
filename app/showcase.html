@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>TapToProve näide ja NFC link</title>
-  <meta name="description" content="Näide: üks villimisliin, 100 kontrollikohta, rollid, hinded, pildid ja NFC link.">
+  <meta name="description" id="pageDescription" content="Näide: üks villimisliin, 100 kontrollikohta, rollid, hinded, pildid ja NFC link.">
   <link rel="stylesheet" href="styles.css">
   <style>
     body { background: var(--paper); color: var(--ink); }
@@ -130,7 +130,7 @@
       <strong>TapToProve</strong>
       <small id="topSubtitle">Näide ja NFC link</small>
     </div>
-    <nav aria-label="Näite navigeerimine">
+    <nav id="showcaseNav" aria-label="Näite navigeerimine">
       <a href="index.html" id="backLink">Tagasi appi</a>
       <a href="#nfc" id="nfcNav">NFC link</a>
     </nav>
@@ -175,12 +175,12 @@
           <strong id="selectedName">Villimisliin 1, koht 01</strong>
           <span id="selectedMeta">Hinne 3, märkusi pole</span>
         </div>
-        <div class="action-row" aria-label="Hinded">
+        <div class="action-row" id="gradeActions" aria-label="Hinded">
           <button class="grade on" type="button" data-grade="3" id="grade3">3 korras</button>
           <button class="grade" type="button" data-grade="2" id="grade2">2 must</button>
           <button class="grade" type="button" data-grade="1" id="grade1">1 tõsine</button>
         </div>
-        <div class="action-row" aria-label="Lisatud tõendid">
+        <div class="action-row" id="mediaActions" aria-label="Lisatud tõendid">
           <button class="media-btn" type="button" data-media="photo" id="mediaPhoto">Pilt</button>
           <button class="media-btn" type="button" data-media="voice" id="mediaVoice">Hääl</button>
           <button class="media-btn" type="button" data-media="video" id="mediaVideo">Video</button>
@@ -213,7 +213,7 @@
           <p id="viewerText">Näeb kõik andmed.</p>
         </div>
       </div>
-      <table aria-label="Märkused">
+      <table id="recordsTable" aria-label="Märkused">
         <thead>
           <tr>
             <th id="thPlace">Koht</th>
@@ -269,6 +269,15 @@
     const WORDS = {
       et: {
         topSubtitle: 'Näide ja NFC link', backLink: 'Tagasi appi', nfcNav: 'NFC link',
+        pageTitle: 'TapToProve näide ja NFC link',
+        pageDescription: 'Näide: üks villimisliin, 100 kontrollikohta, rollid, hinded, pildid ja NFC link.',
+        heroTitle: 'Üks puudutus.<br>Kõik andmed koos.',
+        navLabel: 'Näite navigeerimine', gridLabel: 'Kontrollikohad', gradeLabel: 'Hinded', mediaLabel: 'Lisatud tõendid', recordsLabel: 'Märkused',
+        roleEditor: 'Muutja', roleViewer: 'Vaataja', grade3: '3 korras', grade2: '2 must', grade1: '1 tõsine',
+        mediaPhoto: 'Pilt', mediaVoice: 'Hääl', mediaVideo: 'Video', mediaText: 'Tekst',
+        viewerHint: 'Vaataja näeb andmeid, ei saa neid muuta.',
+        lineName: 'Villimisliin 1', spotName: 'koht',
+        machineNames: ['Pesu', 'Täitepea', 'Klapp', 'Äravool', 'Uks', 'Kätepesu', 'Kastipesu', 'Siirupituba'],
         heroKicker: 'Näide, 27. november 2026',
         heroLead: '100 kindlat kohta ühel liinil. Puuduta kleebist, vali hinne ja lisa tõend.',
         boardNav: 'Vaata 100 kohta', nfcHeroNav: 'Kopeeri NFC link',
@@ -294,6 +303,15 @@
       },
       en: {
         topSubtitle: 'Example and NFC link', backLink: 'Back to app', nfcNav: 'NFC link',
+        pageTitle: 'TapToProve example and NFC link',
+        pageDescription: 'Example: one bottling line, 100 checkpoints, roles, grades, photos and an NFC link.',
+        heroTitle: 'One tap.<br>All data together.',
+        navLabel: 'Example navigation', gridLabel: 'Checkpoints', gradeLabel: 'Grades', mediaLabel: 'Added evidence', recordsLabel: 'Notes',
+        roleEditor: 'Editor', roleViewer: 'Viewer', grade3: '3 clean', grade2: '2 dirty', grade1: '1 serious',
+        mediaPhoto: 'Photo', mediaVoice: 'Voice', mediaVideo: 'Video', mediaText: 'Text',
+        viewerHint: 'Viewers can see data but cannot edit it.',
+        lineName: 'Bottling line 1', spotName: 'spot',
+        machineNames: ['Wash', 'Filling head', 'Valve', 'Drain', 'Door', 'Handwashing', 'Crate wash', 'Syrup room'],
         heroKicker: 'Example, 27 November 2026',
         heroLead: '100 fixed spots on one line. Tap the sticker, pick a grade and add proof.',
         boardNav: 'See 100 spots', nfcHeroNav: 'Copy NFC link',
@@ -344,12 +362,12 @@
       const label = document.createElement('span');
       label.textContent = t('other_machines');
       host.replaceChildren(label);
-      for (const [name, tag] of MACHINE_LINKS) {
+      for (const [index, [name, tag]] of MACHINE_LINKS.entries()) {
         const link = document.createElement('a');
         link.href = machineUrl(name, tag);
         link.target = '_blank';
         link.rel = 'noopener';
-        link.textContent = name;
+        link.textContent = t('machineNames')[index];
         host.appendChild(link);
       }
     }
@@ -363,6 +381,8 @@
       const map = {
         topSubtitle: 'topSubtitle', backLink: 'backLink', nfcNav: 'nfcNav', heroKicker: 'heroKicker', heroLead: 'heroLead',
         boardNav: 'boardNav', nfcHeroNav: 'nfcHeroNav', boardTitle: 'boardTitle', roleLabel: 'roleLabel', langLabel: 'langLabel',
+        roleEditor: 'roleEditor', roleViewer: 'roleViewer', grade3: 'grade3', grade2: 'grade2', grade1: 'grade1',
+        mediaPhoto: 'mediaPhoto', mediaVoice: 'mediaVoice', mediaVideo: 'mediaVideo', mediaText: 'mediaText', viewerHint: 'viewerHint',
         boardHint: 'boardHint', selectedTitle: 'selectedTitle', ruleTitle: 'ruleTitle', ruleOne: 'ruleOne', ruleTwo: 'ruleTwo',
         dbTitle: 'dbTitle', dbNote: 'dbNote', editorTitle: 'editorTitle',
         editorText: 'editorText', viewerTitle: 'viewerTitle', viewerText: 'viewerText', thPlace: 'thPlace', thLine: 'thLine',
@@ -370,6 +390,14 @@
         stickerNote: 'stickerNote', nfcLead: 'nfcLead', footerNote: 'footerNote', footerLink: 'footerLink'
       };
       for (const [id, key] of Object.entries(map)) $(id).textContent = t(key);
+      document.title = t('pageTitle');
+      $('pageDescription').content = t('pageDescription');
+      $('heroDemoTitle').innerHTML = t('heroTitle');
+      for (const [id, key] of Object.entries({
+        showcaseNav: 'navLabel', grid: 'gridLabel', gradeActions: 'gradeLabel',
+        mediaActions: 'mediaLabel', recordsTable: 'recordsLabel'
+      })) $(id).setAttribute('aria-label', t(key));
+      if ($('copyNote').dataset.message) $('copyNote').textContent = t($('copyNote').dataset.message);
       $('copyBtn').textContent = t('copy');
       $('nfcOpen').textContent = t('open');
       renderMachineLinks();
@@ -380,7 +408,7 @@
     function select(id) {
       selectedId = id;
       const cp = CHECKPOINTS[id - 1];
-      $('selectedName').textContent = cp.name;
+      $('selectedName').textContent = checkpointName(cp);
       const proof = cp.media ? t(cp.media) : t('none');
       $('selectedMeta').textContent = `${t('thGrade')} ${cp.grade}, ${proof}`;
       $('grade3').classList.toggle('on', cp.grade === 3);
@@ -388,6 +416,10 @@
       $('grade1').classList.toggle('on', cp.grade === 1);
       renderGrid();
       renderState();
+    }
+
+    function checkpointName(cp) {
+      return `${t('lineName')}, ${t('spotName')} ${String(cp.id).padStart(2, '0')}`;
     }
 
     function renderGrid() {
@@ -398,7 +430,7 @@
         btn.type = 'button';
         btn.className = `cell grade${cp.grade}${cp.id === selectedId ? ' selected' : ''}${cp.media ? ' has-media' : ''}`;
         btn.textContent = String(cp.id).padStart(2, '0');
-        btn.title = `${cp.name}, ${cp.grade}`;
+        btn.title = `${checkpointName(cp)}, ${cp.grade}`;
         btn.setAttribute('aria-label', btn.title);
         btn.addEventListener('click', () => select(cp.id));
         return btn;
@@ -417,7 +449,7 @@
       body.replaceChildren();
       rows.slice(0, 12).forEach((cp) => {
         const tr = document.createElement('tr');
-        tr.innerHTML = `<td>${cp.name}</td><td>${cp.line}</td><td class="grade${cp.grade}">${cp.grade}</td><td>${cp.media ? t(cp.media) : t('none')}</td><td>${cp.note ? t(cp.note) : t('none')}</td>`;
+        tr.innerHTML = `<td>${checkpointName(cp)}</td><td>${t('lineName')}</td><td class="grade${cp.grade}">${cp.grade}</td><td>${cp.media ? t(cp.media) : t('none')}</td><td>${cp.note ? t(cp.note) : t('none')}</td>`;
         body.append(tr);
       });
       $('emptyRows').hidden = rows.length > 0;
@@ -472,8 +504,10 @@
     $('copyBtn').addEventListener('click', async () => {
       try {
         await navigator.clipboard.writeText(NFC_URL);
+        $('copyNote').dataset.message = 'copied';
         $('copyNote').textContent = t('copied');
       } catch {
+        $('copyNote').dataset.message = 'copyFailed';
         $('copyNote').textContent = t('copyFailed');
       }
     });
